@@ -1,0 +1,176 @@
+﻿@model RecipeWebsite.Models.Recipe
+@{
+    ViewData["Title"] = "Chi tiết công thức";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Chi tiết công thức</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        @if (Model.IsApproved == false)
+        {
+            <form asp-action="Approve" asp-route-id="@Model.RecipeId" method="post" class="d-inline me-2">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Duyệt công thức
+                </button>
+            </form>
+        }
+        else
+        {
+            <form asp-action="Reject" asp-route-id="@Model.RecipeId" method="post" class="d-inline me-2">
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-times"></i> Bỏ duyệt
+                </button>
+            </form>
+        }
+        <a asp-action="Edit" asp-route-id="@Model.RecipeId" class="btn btn-warning me-2">
+            <i class="fas fa-edit"></i> Sửa
+        </a>
+        <form asp-action="Delete" asp-route-id="@Model.RecipeId" method="post" class="d-inline me-2"
+              onsubmit="return confirm('Bạn có chắc muốn xóa?')">
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Xóa
+            </button>
+        </form>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Recipe Image -->
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid rounded mb-4" alt="@Model.Title" style="width: 100%; max-height: 400px; object-fit: cover;">
+        }
+
+        <!-- Recipe Info -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h3>@Model.Title</h3>
+                <div class="d-flex gap-3 mb-3">
+                    <span class="badge bg-primary">@Model.Category?.CategoryName</span>
+                    <span class="badge bg-info">@Model.Difficulty</span>
+                    @if (Model.IsApproved == true)
+                    {
+                        <span class="badge bg-success">Đã duyệt</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning">Chờ duyệt</span>
+                    }
+                </div>
+                <p><strong>Mô tả:</strong> @Model.Description</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><i class="fas fa-clock"></i> <strong>Chuẩn bị:</strong> @Model.PrepTime phút</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><i class="fas fa-fire"></i> <strong>Nấu:</strong> @Model.CookTime phút</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><i class="fas fa-users"></i> <strong>Khẩu phần:</strong> @Model.Servings người</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ingredients -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5><i class="fas fa-shopping-basket"></i> Nguyên liệu</h5>
+                <ul class="list-group list-group-flush">
+                    @foreach (var ingredient in Model.Ingredients)
+                    {
+                        <li class="list-group-item">
+                            <i class="fas fa-check text-success"></i>
+                            @ingredient.Quantity @ingredient.Unit @ingredient.IngredientName
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5><i class="fas fa-list-ol"></i> Cách thực hiện</h5>
+                @foreach (var instruction in Model.Instructions.OrderBy(i => i.StepNumber))
+                {
+                    <div class="mb-4">
+                        <h6 class="text-primary">Bước @instruction.StepNumber</h6>
+                        @if (!string.IsNullOrEmpty(instruction.ImageUrl))
+                        {
+                            <img src="@instruction.ImageUrl" class="img-fluid rounded mb-2" alt="Step @instruction.StepNumber" style="max-height: 300px;">
+                        }
+                        <p>@instruction.Description</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="card">
+            <div class="card-body">
+                <h5><i class="fas fa-comments"></i> Bình luận (@Model.Comments.Count)</h5>
+                @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                {
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>@comment.User?.Username</strong>
+                            <small class="text-muted">@comment.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                        <div class="mb-2">
+                            @for (int i = 0; i < comment.Rating; i++)
+                            {
+                                <span class="text-warning">⭐</span>
+                            }
+                        </div>
+                        <p class="mb-0">@comment.Content</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5><i class="fas fa-info-circle"></i> Thông tin</h5>
+                <ul class="list-unstyled">
+                    <li><strong>ID:</strong> @Model.RecipeId</li>
+                    <li><strong>Người đăng:</strong> @Model.User?.Username</li>
+                    <li><strong>Email:</strong> @Model.User?.Email</li>
+                    <li><strong>Ngày tạo:</strong> @Model.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</li>
+                    <li><strong>Cập nhật:</strong> @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa có")</li>
+                    <li><strong>Lượt xem:</strong> @Model.ViewCount</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5><i class="fas fa-chart-bar"></i> Thống kê</h5>
+                <ul class="list-unstyled">
+                    <li><strong>Số nguyên liệu:</strong> @Model.Ingredients.Count</li>
+                    <li><strong>Số bước:</strong> @Model.Instructions.Count</li>
+                    <li><strong>Số bình luận:</strong> @Model.Comments.Count</li>
+                    <li>
+                        <strong>Đánh giá TB:</strong>
+                        @if (Model.Comments.Any())
+                        {
+                            <span>@Model.Comments.Average(c => c.Rating ?? 0).ToString("0.0") ⭐</span>
+                        }
+                        else
+                        {
+                            <span>Chưa có</span>
+                        }
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

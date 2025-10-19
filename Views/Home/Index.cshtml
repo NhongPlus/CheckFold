@@ -1,0 +1,101 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="container mt-4">
+    <!-- Hero Section -->
+    <div class="jumbotron bg-light p-5 rounded-3 mb-5">
+        <h1 class="display-4">
+            <i class="fas fa-utensils text-primary"></i> Chào mừng đến Recipe Share
+        </h1>
+        <p class="lead">Khám phá và chia sẻ những công thức nấu ăn tuyệt vời</p>
+        <hr class="my-4">
+        <p>Tham gia cộng đồng yêu thích nấu ăn và khám phá hàng ngàn công thức từ khắp nơi trên thế giới</p>
+        <a class="btn btn-primary btn-lg" asp-controller="Recipe" asp-action="Index" role="button">
+            <i class="fas fa-search"></i> Khám phá công thức
+        </a>
+        @if (Context.Session.GetInt32("UserId") == null)
+        {
+            <a class="btn btn-outline-primary btn-lg" asp-controller="Account" asp-action="Login" role="button">
+                <i class="fas fa-sign-in-alt"></i> Đăng nhập
+            </a>
+        }
+    </div>
+
+    <!-- Featured Recipes -->
+    <h2 class="mb-4">Công thức nổi bật</h2>
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="https://via.placeholder.com/400x250" class="card-img-top" alt="Recipe">
+                <div class="card-body">
+                    <h5 class="card-title">Phở Hà Nội</h5>
+                    <p class="card-text">Món ăn truyền thống Việt Nam với nước dùng thơm ngon</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> 120 phút
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-star text-warning"></i> 4.8
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="https://via.placeholder.com/400x250" class="card-img-top" alt="Recipe">
+                <div class="card-body">
+                    <h5 class="card-title">Bánh mì Việt Nam</h5>
+                    <p class="card-text">Bánh mì giòn tan với nhân thịt và rau củ phong phú</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> 30 phút
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-star text-warning"></i> 4.9
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="https://via.placeholder.com/400x250" class="card-img-top" alt="Recipe">
+                <div class="card-body">
+                    <h5 class="card-title">Bún chả Hà Nội</h5>
+                    <p class="card-text">Món ăn đặc trưng với thịt nướng và nước mắm chua ngọt</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> 45 phút
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-star text-warning"></i> 4.7
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <div class="row mt-5 mb-5">
+        <div class="col-md-4 text-center">
+            <i class="fas fa-book fa-3x text-primary mb-3"></i>
+            <h4>Hàng ngàn công thức</h4>
+            <p class="text-muted">Khám phá vô số công thức từ đơn giản đến phức tạp</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <i class="fas fa-users fa-3x text-primary mb-3"></i>
+            <h4>Cộng đồng sôi động</h4>
+            <p class="text-muted">Kết nối với những người yêu thích nấu ăn</p>
+        </div>
+        <div class="col-md-4 text-center">
+            <i class="fas fa-star fa-3x text-primary mb-3"></i>
+            <h4>Đánh giá chi tiết</h4>
+            <p class="text-muted">Xem đánh giá và nhận xét từ người dùng</p>
+        </div>
+    </div>
+</div>

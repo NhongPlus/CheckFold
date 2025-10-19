@@ -1,0 +1,133 @@
+﻿@model List<RecipeWebsite.Models.Recipe>
+@{
+    ViewData["Title"] = "Quản lý công thức";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Quản lý công thức</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Thêm công thức
+        </a>
+    </div>
+</div>
+
+<!-- Filter Tabs -->
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.Status == "all" ? "active" : "")" asp-action="Index" asp-route-status="all">
+            Tất cả (@Model.Count)
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.Status == "pending" ? "active" : "")" asp-action="Index" asp-route-status="pending">
+            Chờ duyệt (@Model.Count(r => r.IsApproved == false))
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(ViewBag.Status == "approved" ? "active" : "")" asp-action="Index" asp-route-status="approved">
+            Đã duyệt (@Model.Count(r => r.IsApproved == true))
+        </a>
+    </li>
+</ul>
+
+<!-- Recipe List -->
+<div class="card">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">Ảnh</th>
+                            <th>Tên món</th>
+                            <th>Danh mục</th>
+                            <th>Người đăng</th>
+                            <th>Lượt xem</th>
+                            <th>Ngày tạo</th>
+                            <th>Trạng thái</th>
+                            <th style="width: 200px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var recipe in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(recipe.ImageUrl))
+                                    {
+                                        <img src="@recipe.ImageUrl" alt="@recipe.Title" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    <strong>@recipe.Title</strong>
+                                    <br />
+                                    <small class="text-muted">@recipe.Difficulty</small>
+                                </td>
+                                <td>@recipe.Category?.CategoryName</td>
+                                <td>@recipe.User?.Username</td>
+                                <td>@recipe.ViewCount</td>
+                                <td>@recipe.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (recipe.IsApproved == true)
+                                    {
+                                        <span class="badge bg-success">Đã duyệt</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">Chờ duyệt</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@recipe.RecipeId" class="btn btn-sm btn-info" title="Xem">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@recipe.RecipeId" class="btn btn-sm btn-warning" title="Sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        @if (recipe.IsApproved == false)
+                                        {
+                                            <form asp-action="Approve" asp-route-id="@recipe.RecipeId" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-success" title="Duyệt">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="Reject" asp-route-id="@recipe.RecipeId" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-secondary" title="Bỏ duyệt">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        <form asp-action="Delete" asp-route-id="@recipe.RecipeId" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa?')">
+                                            <button type="submit" class="btn btn-sm btn-danger" title="Xóa">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> Không có công thức nào
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,246 @@
+﻿@model RecipeWebsite.Models.ViewModels.RecipeViewModel
+@{
+    ViewData["Title"] = "Thêm công thức mới";
+}
+
+<div class="container mt-4">
+    <h2><i class="fas fa-plus"></i> Thêm công thức mới</h2>
+    <hr />
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Basic Info -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5>Thông tin cơ bản</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">Tên món ăn *</label>
+                            <input asp-for="Title" class="form-control" placeholder="VD: Phở bò Hà Nội" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Mô tả *</label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Mô tả về món ăn..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ImageFile" class="form-label">Ảnh món ăn</label>
+                            <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+                            <small class="text-muted">Chọn ảnh đại diện cho món ăn</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CategoryId" class="form-label">Danh mục *</label>
+                                <select asp-for="CategoryId" class="form-select">
+                                    <option value="">-- Chọn danh mục --</option>
+                                    @foreach (var cat in ViewBag.Categories as List<RecipeWebsite.Models.Category>)
+                                    {
+                                        <option value="@cat.CategoryId">@cat.CategoryName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Difficulty" class="form-label">Độ khó</label>
+                                <select asp-for="Difficulty" class="form-select">
+                                    <option value="">-- Chọn độ khó --</option>
+                                    <option value="Dễ">Dễ</option>
+                                    <option value="Trung bình">Trung bình</option>
+                                    <option value="Khó">Khó</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="PrepTime" class="form-label">Thời gian chuẩn bị (phút)</label>
+                                <input asp-for="PrepTime" type="number" class="form-control" />
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="CookTime" class="form-label">Thời gian nấu (phút)</label>
+                                <input asp-for="CookTime" type="number" class="form-control" />
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Servings" class="form-label">Số người ăn</label>
+                                <input asp-for="Servings" type="number" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ingredients -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5>
+                            <i class="fas fa-shopping-basket"></i> Nguyên liệu
+                            <button type="button" class="btn btn-sm btn-primary float-end" onclick="addIngredient()">
+                                <i class="fas fa-plus"></i> Thêm
+                            </button>
+                        </h5>
+
+                        <div id="ingredientsList">
+                            <div class="row mb-2 ingredient-item">
+                                <div class="col-md-5">
+                                    <input name="Ingredients[0].IngredientName" class="form-control" placeholder="Tên nguyên liệu" />
+                                </div>
+                                <div class="col-md-3">
+                                    <input name="Ingredients[0].Quantity" class="form-control" placeholder="Số lượng" />
+                                </div>
+                                <div class="col-md-3">
+                                    <input name="Ingredients[0].Unit" class="form-control" placeholder="Đơn vị" />
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="removeIngredient(this)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5>
+                            <i class="fas fa-list-ol"></i> Các bước thực hiện
+                            <button type="button" class="btn btn-sm btn-primary float-end" onclick="addInstruction()">
+                                <i class="fas fa-plus"></i> Thêm bước
+                            </button>
+                        </h5>
+
+                        <div id="instructionsList">
+                            <div class="card mb-3 instruction-item">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6>Bước 1</h6>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="removeInstruction(this)">
+                                            <i class="fas fa-trash"></i> Xóa
+                                        </button>
+                                    </div>
+                                    <input type="hidden" name="Instructions[0].StepNumber" value="1" class="step-number" />
+                                    <textarea name="Instructions[0].Description" class="form-control mb-2" rows="3" placeholder="Mô tả bước thực hiện..."></textarea>
+                                    <input type="file" name="Instructions[0].ImageFile" class="form-control" accept="image/*" />
+                                    <small class="text-muted">Ảnh minh họa cho bước này (tùy chọn)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="d-flex gap-2 mb-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu công thức
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sidebar Tips -->
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5><i class="fas fa-lightbulb"></i> Mẹo hay</h5>
+                        <ul class="small">
+                            <li>Viết tiêu đề ngắn gọn, dễ hiểu</li>
+                            <li>Mô tả chi tiết về món ăn</li>
+                            <li>Ảnh rõ ràng, đẹp mắt</li>
+                            <li>Liệt kê đầy đủ nguyên liệu</li>
+                            <li>Hướng dẫn từng bước cụ thể</li>
+                            <li>Thêm ảnh cho mỗi bước nếu có thể</li>
+                        </ul>
+                        <hr />
+                        <p class="small text-muted">
+                            <i class="fas fa-info-circle"></i>
+                            Công thức của bạn sẽ được admin xem xét trước khi hiển thị công khai.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let ingredientIndex = 1;
+        let instructionIndex = 1;
+
+        function addIngredient() {
+            const html = `
+                <div class="row mb-2 ingredient-item">
+                    <div class="col-md-5">
+                        <input name="Ingredients[${ingredientIndex}].IngredientName" class="form-control" placeholder="Tên nguyên liệu" />
+                    </div>
+                    <div class="col-md-3">
+                        <input name="Ingredients[${ingredientIndex}].Quantity" class="form-control" placeholder="Số lượng" />
+                    </div>
+                    <div class="col-md-3">
+                        <input name="Ingredients[${ingredientIndex}].Unit" class="form-control" placeholder="Đơn vị" />
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeIngredient(this)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('ingredientsList').insertAdjacentHTML('beforeend', html);
+            ingredientIndex++;
+        }
+
+        function removeIngredient(button) {
+            button.closest('.ingredient-item').remove();
+        }
+
+        function addInstruction() {
+            instructionIndex++;
+            const html = `
+                <div class="card mb-3 instruction-item">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6>Bước ${instructionIndex}</h6>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="removeInstruction(this)">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </div>
+                        <input type="hidden" name="Instructions[${instructionIndex - 1}].StepNumber" value="${instructionIndex}" class="step-number" />
+                        <textarea name="Instructions[${instructionIndex - 1}].Description" class="form-control mb-2" rows="3" placeholder="Mô tả bước thực hiện..."></textarea>
+                        <input type="file" name="Instructions[${instructionIndex - 1}].ImageFile" class="form-control" accept="image/*" />
+                        <small class="text-muted">Ảnh minh họa cho bước này (tùy chọn)</small>
+                    </div>
+                </div>
+            `;
+            document.getElementById('instructionsList').insertAdjacentHTML('beforeend', html);
+            updateStepNumbers();
+        }
+
+        function removeInstruction(button) {
+            button.closest('.instruction-item').remove();
+            updateStepNumbers();
+        }
+
+        function updateStepNumbers() {
+            const items = document.querySelectorAll('.instruction-item');
+            items.forEach((item, index) => {
+                item.querySelector('h6').textContent = `Bước ${index + 1}`;
+                item.querySelector('.step-number').value = index + 1;
+            });
+            instructionIndex = items.length;
+        }
+    </script>
+}
